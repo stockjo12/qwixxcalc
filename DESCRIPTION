@@ -1,0 +1,10 @@
+Package: qwixxcalc
+Title: Quick Ranking of Legal Moves in QWIXX
+Version: 0.1.0
+Authors@R: person("Stockton", "Nelson", email = "stkn12@byu.edu", role = c("aut", "cre"))
+Description: Provides a framework for enumerating and ranking legal QWIXX
+    moves from a player's scorecard, current dice, and active-player status.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Suggests:
+    tinytest

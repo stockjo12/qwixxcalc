@@ -1,0 +1,3 @@
+"variant","n_games","elapsed_seconds","mean_score_difference","mcse","interval_lower_95","interval_upper_95","package_higher_scores","ties","baseline_higher_scores"
+"current_weight_1.0",100,403.913,-1.61,2.38182915025619,-6.33606577572099,3.116065775721,50,1,49
+"aggressive_weight_0.5",100,365.526,3.94,2.73676133893013,-1.4903282411515,9.3703282411515,56,1,43

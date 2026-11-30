@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{QWIXX Move-Ranking Heuristic\\Formulas and Rationale}
+\author{STAT 624 Final Project}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Purpose}
+
+The heuristic ranks legal choices available to one player. It values immediate
+points and estimates how a choice changes future scoring opportunities and
+penalty risk. It is designed to be quick and understandable; it does not
+guarantee optimal play.
+
+\section{Row scoring and immediate points}
+
+Let $m_c$ be the number of crosses in row $c$. The score for a row with $m_c$
+crosses is
+\[
+  Q(m_c)=\frac{m_c(m_c+1)}{2}.
+\]
+An ordinary mark adds one cross, so its immediate point gain is
+\[
+  Q(m_c+1)-Q(m_c)=m_c+1.
+\]
+
+A legal mark of the final number closes the row. The final number and the lock
+each count as a cross, so the point gain is
+\[
+  Q(m_c+2)-Q(m_c)=2m_c+3.
+\]
+The player must already have at least five earlier marks in that row before
+closing it.
+
+\section{Joint expected future value}
+
+For scorecard state $s$, let $F(s)$ be the expected points from the remaining
+turns in the fixed horizon. On each future turn, the focal player chooses at
+most one legal white-dice mark. On the focal player's active turns, the model
+also considers the best legal white-plus-colored-die action after applying the
+first mark. This makes the two actions depend on one another and counts each
+future dice opportunity only once.
+
+The model considers the legal choices across all open rows for each joint dice
+outcome. If a number is skipped in one row, another row may still use it. Thus,
+the change in $F(s)$ reflects both skipped positions and the remaining options
+in other rows; separate single-number probabilities are not added as though
+they were independent.
+
+The scorecard is updated between the two actions of one active turn, then held
+fixed across later future turns. Future choices use the greedy rule that
+maximizes immediate point gain for that future dice outcome.
+
+\section{Future dice horizon}
+
+The working estimates are:
+\[
+\begin{array}{c|rrrr}
+\text{Number of players} & 2 & 3 & 4 & 5 \\
+\hline
+\text{Estimated total player turns} & 24 & 30 & 36 & 42 \\
+\text{Expected turns per player} & 12 & 10 & 9 & 8.4
+\end{array}
+\]
+The current player turn is excluded from the future horizon. The 5-player
+estimate uses a weighted mixture of 8 and 9 own turns to represent 8.4 in
+expectation. Future active turns include both actions; future non-active turns
+include only the white-dice action.
+
+Dice outcomes are weighted by their exact probabilities; whole games are not
+simulated. Reversing the two white dice gives the same available sums, so
+white-die pairs with reversed order are combined and their probabilities are
+added.
+
+The two-player horizon is based on Dice.now's report of 20,000 simulated
+two-player games between two copies of its computer opponent, with an average
+of 24 total player turns. This is specific to that site's opponent policy, not
+an official or universal game-length estimate. The 30-, 36-, and 42-turn
+estimates for three, four, and five players are working assumptions rather
+than measured results.
+
+\section{Penalty risk and the penalty choice}
+
+Let $p_0(s)$ be the probability of making no mark during one future active
+turn from state $s$, computed over joint dice outcomes and both actions. If
+there are $t$ future active turns and $k$ penalty boxes are filled, the number
+of future penalties is modeled by $B\sim\mathrm{Binomial}(t,p_0(s))$, capped
+at the remaining boxes:
+\[
+  P(s)=\mathbb{E}\left[\min(B,4-k)\right].
+\]
+The expected future point cost is $5P(s)$.
+
+On the active player's first action, passing is evaluated as preserving the
+second-action opportunity. On the second action, passing is compared with
+taking a penalty if the player has not marked earlier that turn. Taking a
+penalty costs five points immediately and increments the penalty count. If it
+fills the fourth box, the game ends and there is no future horizon. A
+non-active player may pass without a penalty.
+
+\section{Move score}
+
+Let $s_0$ be the scorecard before a candidate move and $s_a$ the scorecard
+after it. For a legal mark $a$, its score is
+\[
+  M(a)=I(a)+\lambda\left(F(s_a)-F(s_0)\right)
+      -5\left(P(s_a)-P(s_0)\right),
+\]
+where $I(a)$ is the immediate point gain and $\lambda$ weights the
+approximate future-points change. The selected default is $\lambda=0.5$;
+$\lambda=1$ reproduces the previous ranker. The five-point penalty cost is
+not scaled. If $a$ is the active player's first action, the score also includes
+the best second-action value after applying $a$.
+
+For a current penalty choice, let $s_p$ be the scorecard after adding the
+penalty. Its score is
+\[
+  M(\mathrm{penalty})=-5+\lambda\left(F(s_p)-F(s_0)\right)
+      -5\left(P(s_p)-P(s_0)\right).
+\]
+The relative future-value terms compare each choice with leaving the current
+state unchanged. Higher scores rank first; equal scores receive the same rank.
+
+\section{Simulation evaluation of the weight}
+
+A 100-game development screen with seed 626 gave a mean score difference
+(package minus baseline) of $-1.61$ points for $\lambda=1$, with MCSE 2.38
+and a 95\% interval of $[-6.34, 3.12]$. For $\lambda=0.5$, the mean
+difference was $3.94$, with MCSE 2.74 and interval $[-1.49, 9.37]$. This
+screen suggested a candidate but was inconclusive.
+
+A fresh 600-game validation with seed 627 tested $\lambda=0.5$ against the
+baseline with alternating starts. The mean paired score difference was
+$8.175$ points (SD 25.429, MCSE 1.038), with a t-based 95\% interval of
+$[6.136, 10.214]$. The aggressive ranker scored higher in 374 games, tied in
+8, and scored lower in 218. This supports the selected weight in the
+two-player simulator; it does not establish performance against human players
+or in games with other player counts. The achieved MCSE is slightly above the
+one-point planning target and is reported as observed.
+
+\section{Assumptions and limitations}
+
+\begin{itemize}
+  \item Future choices use a greedy rule based on immediate point gain; this
+        is not guaranteed to maximize the final score.
+  \item The three- to five-player game-length estimates are provisional.
+  \item Opponents' scorecards and choices are not modeled. Player count affects
+        the estimated horizon only.
+  \item Future scorecards are held fixed across turns, apart from the update
+        between the two actions in one active turn.
+  \item The horizon does not adjust for an early end caused by another player's
+        fourth penalty or a second row lock.
+\end{itemize}
+
+\section*{Reference}
+
+Dice.now. ``Qwixx guide, Game length section.''\\
+\url{https://dice.now/qwixx}. Accessed November 22, 2026.
+
+\end{document}

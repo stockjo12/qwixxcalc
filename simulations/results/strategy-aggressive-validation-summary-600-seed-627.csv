@@ -1,0 +1,2 @@
+"n_games","mean_score_difference","sd_score_difference","mcse","interval_lower_95","interval_upper_95","package_higher_scores","ties","baseline_higher_scores"
+600,8.175,25.4292899949923,1.03814641681654,6.136150772887,10.213849227113,374,8,218

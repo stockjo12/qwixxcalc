@@ -1,0 +1,6 @@
+^results$
+^(check|run|analyze)-.*\.R$
+^check-package\.sh$
+^qwixxcalc_heuristic_formulas\.tex$
+^checks$
+^simulations$

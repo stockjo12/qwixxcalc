@@ -1,0 +1,4 @@
+"group","n_games","current_mean_score","lock_preference_mean_score","mean_score_difference","mcse","interval_lower_95","interval_upper_95","current_mean_penalties","lock_preference_mean_penalties","current_mean_lock_crosses","lock_preference_mean_lock_crosses","current_fourth_penalty_games","lock_preference_fourth_penalty_games","lock_preference_wins","ties","lock_preference_losses"
+"all_games",200,36.095,36.745,0.649999999999999,1.36375829361991,-2.03927209188138,3.33927209188138,3.355,3.325,0.235,0.24,94,95,96,5,99
+"current_starts",100,37.26,33.5,-3.76,1.76630184912495,-7.26472607065216,-0.255273929347838,3.35,3.42,0.26,0.2,44,50,40,1,59
+"lock_preference_starts",100,34.93,39.99,5.06,1.99103140623298,1.10936173261159,9.01063826738841,3.36,3.23,0.21,0.28,50,45,56,4,40
