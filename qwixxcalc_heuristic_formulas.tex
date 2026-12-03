@@ -69,6 +69,25 @@ The working estimates are:
 \text{Expected turns per player} & 12 & 10 & 9 & 8.4
 \end{array}
 \]
+
+For $n$ players, let $H_n$ be the estimated total number of player turns in
+the horizon and let $z=1$ when the focal player is active now (otherwise
+$z=0$). Define the estimated future active and non-active turn counts as
+\[
+  N_A(n,z)=\frac{H_n}{n}-z,
+  \qquad
+  N_N(n,z)=H_n-\frac{H_n}{n}-(1-z).
+\]
+If $\mu_A(s)$ and $\mu_N(s)$ are the expected point gains per future active
+and non-active turn from state $s$, respectively, then
+\[
+  F(s;n,z)=N_A(n,z)\mu_A(s)+N_N(n,z)\mu_N(s).
+\]
+For example, with two players and the focal player currently active,
+$H_2=24$ and $z=1$, giving $F(s;2,1)=11\mu_A(s)+12\mu_N(s)$. For five
+players, the fractional expected count $H_5/5=8.4$ is represented by the
+weighted mixture of 8 and 9 own turns described below.
+
 The current player turn is excluded from the future horizon. The 5-player
 estimate uses a weighted mixture of 8 and 9 own turns to represent 8.4 in
 expectation. Future active turns include both actions; future non-active turns

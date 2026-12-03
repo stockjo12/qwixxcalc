@@ -14,7 +14,8 @@ best_personal_move(
   n_players = 2L,
   action = NULL,
   marked_this_turn = FALSE,
-  future_points_weight = 0.5
+  future_points_weight = 0.5,
+  display = c("grouped", "combined")
 )
 }
 \arguments{
@@ -41,11 +42,19 @@ best_personal_move(
   separate 600-game, two-player validation against the baseline. Set to 1 to
   reproduce the earlier ranker. Immediate points and the five-point cost of a
   penalty are not scaled.}
+  \item{display}{How to print a complete active-player ranking when
+  \code{action} is \code{NULL}. The default, \code{"grouped"}, prints
+  white-dice and white-plus-color moves in separate sections with ranks within
+  each section. Use \code{"combined"} to print one table ranked across all
+  legal moves. This only affects printing; the returned data frame and move
+  scores are unchanged.}
 }
 \value{
 A data frame with columns \code{rank}, \code{move_score}, \code{action},
 \code{row}, and \code{number}, ordered from highest to lowest rank. Tied moves
-share a rank. If \code{action} is supplied, the result includes a \code{pass}
+share a rank. For a complete active-player result, printing is grouped by
+action type by default; \code{display = "combined"} restores a single-table
+display. If \code{action} is supplied, the result includes a \code{pass}
 choice whose \code{row} and \code{number} values are missing. If no legal marks
 are available and \code{action} is \code{NULL}, the function returns a
 zero-row data frame with the same columns.

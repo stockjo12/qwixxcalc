@@ -6,15 +6,18 @@ designed as a quick decision aid; its heuristic is not an optimal-play solver.
 
 ## Install
 
-From a local copy of this repository, install the package from the project
-root with:
+Install the public package from GitHub with `remotes`:
+
+```r
+install.packages("remotes")
+remotes::install_github("stockjo12/qwixxcalc")
+```
+
+Alternatively, from the root of a local copy of the package repository, run:
 
 ```sh
 R CMD INSTALL .
 ```
-
-Once the GitHub repository is public, an install command can be added here
-using the repository owner's GitHub name.
 
 ## Example
 
@@ -56,7 +59,15 @@ best_personal_move(
 The returned data frame is ordered from highest to lowest rank and contains
 `rank`, `move_score`, `action`, `row`, and `number`. The `action` column says
 which dice to use; `row` and `number` show what to mark. Tied moves share a
-rank.
+rank. For the active player, the default console display separates white-dice
+moves from white-plus-colored moves and ranks each section separately. Set
+`display = "combined"` to print all legal moves in one table.
+
+To examine the two action stages one at a time, use `action = "white_sum"` for
+the first action. After choosing or passing on that action, update the
+scorecard and use `action = "white_plus_color"` for the active player's second
+action. These stage-specific rankings include a `pass` option and account for
+whether a mark has already been made this turn.
 
 For a locked row, set its name in `locked_rows` and set that die's face to
 `NA_integer_`. The two white dice must always have integer faces from 1 to 6.
@@ -64,8 +75,6 @@ For a locked row, set its name in `locked_rows` and set that die's face to
 an integer from 2 to 5.
 
 ## Ranking heuristic
-
-For the detailed formula explanation, see [qwixxcalc_heuristic_formulas.tex](qwixxcalc_heuristic_formulas.tex).
 
 The ranking combines immediate points with a short-horizon estimate of future
 points, opportunities in the remaining rows, and possible future penalties.
@@ -90,8 +99,8 @@ Install the suggested test package once:
 install.packages("tinytest")
 ```
 
-Then, from a clone of the project repository, run the focused ranker check and
-build/check the source package with:
+From the package root, run the focused ranker check and build/check the source
+package with:
 
 ```sh
 Rscript checks/check-rank-moves.R
@@ -101,4 +110,6 @@ bash checks/check-package.sh
 The package check runs the tests in `inst/tinytest/` when `tinytest` is
 installed.
 
-The full project also includes game simulation and strategy comparison scripts in `simulations/`. Run them from the project root, for example `Rscript simulations/run-strategy-pilot.R`. After the comparison and penalty CSVs exist, run `Rscript simulations/analyze-strategy-score-components.R` to create the score-component files. Some runs take several minutes; they are not part of the package's quick check.
+The full project also includes separate scripts for game simulations and
+strategy comparisons. These can take several minutes to run and are not part
+of the package's quick check.

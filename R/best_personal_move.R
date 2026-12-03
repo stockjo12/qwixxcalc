@@ -22,11 +22,19 @@
 #'   (from 0 to 1). Defaults to 0.5, the setting validated in the two-player
 #'   simulation. Use 1.0 to reproduce the previous ranker. Future penalty
 #'   costs remain unchanged.
+#' @param display How to print a complete active-player ranking when `action`
+#'   is `NULL`. The default, `"grouped"`, prints white-dice and white-plus-color
+#'   moves in separate sections with ranks within each section. Use
+#'   `"combined"` to print one table ranked across all legal moves. This only
+#'   affects printing; the returned data frame and move scores are unchanged.
+#' @importFrom utils tail
 #' @return A data frame with one row per legal move and these columns:
 #'   `rank` (1 is the highest-ranked move; tied moves share a rank),
 #'   `move_score` (the heuristic value), `action` (the dice used, with their
 #'   current faces), `row` (where to mark), and `number` (the total to mark).
-#'   Rows are ordered from highest to lowest rank. With `action` supplied, a
+#'   Rows are ordered from highest to lowest rank. For a complete active-player
+#'   result, printing is grouped by action type by default; `display =
+#'   "combined"` restores a single-table display. With `action` supplied, a
 #'   pass option may be included; its `row` and `number` are missing.
 #'   Otherwise, no legal marks return a zero-row data frame with these columns.
 #' @export
@@ -37,14 +45,16 @@ best_personal_move <- function(
     n_players = 2L,
     action = NULL,
     marked_this_turn = FALSE,
-    future_points_weight = 0.5) {
+    future_points_weight = 0.5,
+    display = c("grouped", "combined")) {
   validate_active_player(active_player)
   validate_scorecard(scorecard)
   validate_dice(dice)
   validate_n_players(n_players)
+  display <- match.arg(display)
 
   moves <- enumerate_legal_moves(scorecard, dice, active_player)
-  rank_moves(
+  result <- rank_moves(
     moves,
     scorecard,
     n_players,
@@ -54,4 +64,10 @@ best_personal_move <- function(
     marked_this_turn,
     future_points_weight
   )
+
+  attr(result, "qwixx_active_player") <- active_player
+  attr(result, "qwixx_action") <- action
+  attr(result, "qwixx_display") <- display
+  class(result) <- c("qwixx_moves", class(result))
+  result
 }
