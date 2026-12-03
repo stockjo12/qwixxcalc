@@ -6,3 +6,4 @@
 *.Rproj
 ._*
 .DS_Store
+/checks/results/
