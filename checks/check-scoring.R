@@ -125,7 +125,7 @@ summary_line <- paste(
 )
 record_result("")
 record_result(summary_line)
-writeLines(log_lines, "check-scoring-results.txt")
+# writeLines(log_lines, "check-scoring-results.txt")
 
 failed_checks <- names(results)[results == "FAIL"]
 if (length(failed_checks) > 0L) {
